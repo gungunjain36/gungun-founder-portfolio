@@ -197,10 +197,10 @@
   <div class="wrap nav-inner">
     <a href="#top" class="nav-brand"><span class="dot"></span>Gungun Jain</a>
     <div class="nav-links">
-      <a href="#vision">Vision</a>
-      <a href="#argus">Argus</a>
       <a href="#story">Story</a>
       <a href="#work">Work</a>
+      <a href="#vision">Vision</a>
+      <a href="#argus">Argus</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
     </div>
@@ -234,10 +234,65 @@
   </div>
 </header>
 
+<!-- STORY -->
+<section id="story">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">001</span><span class="sec-title">The Story So Far</span><span class="sec-line"></span></div>
+    <div class="story-body prose reveal">
+      <p>I am from <strong>Etah</strong>, a small town in Uttar Pradesh, where I did all my schooling before leaving for <strong>NITK Surathkal</strong> to study engineering. Nobody in that town was going to hand me a shortcut, so I never expected one. I have always cared more about whether a thing works than whether it impresses anyone. As a kid that meant taking things apart to see why they ran. As an engineer it means I do not trust a system until it has survived real users, real data, and a 2am failure I had to fix myself.</p>
+      <p>At NITK, I built my B.Tech in Engineering around a minor in Computer Science because the question I actually cared about was not how to compute, it was how to make a system <em>reason</em>. Outside the classroom I ran things: ISTE, TEDx NITK, the kind of organizing work that teaches you what it costs to take an idea from a whiteboard to something a hundred strangers show up for. I left in 2026 already certain I did not want a slow ramp into a big company. I wanted to be the person something breaks on.</p>
+      <p>That person showed up first at a <span class="hl">legal AI startup, building in stealth</span>. There was no one else to hand the hard parts to, so I took all of them: the agent logic, the backend, the frontend, the deploy pipeline. I shipped a real product that ten practicing lawyers used to do real work, and I learned the thing nobody tells you in school, that owning a system end to end changes how carefully you build every piece of it.</p>
+      <p>Then <span class="hl">Piramal Finance</span> handed me a harder problem: underwriting decisions that took a human <em>3 to 4 days</em> per case, at a company that needed thousands a month. I designed a Policy Agent, a Fraud Agent, and a Decisioning Agent working in sequence, and put it into production on real cases. It started at 65% accuracy. I spent the next stretch not retraining a model but rebuilding how the system's knowledge was structured, what it retrieved, when, and why, until it hit <strong>78% accuracy across 10,000+ live cases</strong> in its first month. The lesson stuck: most of the time, the intelligence is not in the model. It is in how you organize what the model is allowed to see.</p>
+      <p>Both jobs taught me the same thing from different angles. The technology to solve real, expensive, overlooked problems already exists. What is missing is someone willing to sit inside the problem long enough to build the thing properly, and move faster than an organization built for something else ever could. I stopped waiting for permission to be that person. <strong>That is why I am building Argus.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">002</span><span class="sec-title">What I Have Shipped</span><span class="sec-line"></span></div>
+    <div class="xp">
+
+      <div class="xp-item reveal">
+        <div class="xp-when">Jan 2026 — Jul 2026</div>
+        <div>
+          <div class="xp-role">LLM and Agentic Systems Engineer</div>
+          <div class="xp-org">Piramal Finance <span class="loc">Mumbai, India</span></div>
+          <p class="xp-story">
+            The underwriting team was reviewing each case manually: 3 to 4 days per case. I built the system that changed that. A Policy Agent, a Fraud Agent, and a Decisioning Agent working in sequence. The system went live on real data and processed <strong>10,000+ cases at 78% accuracy</strong> in the first month. The agents did not replace the underwriters. They gave them a first pass good enough to cut review time from days to hours.
+          </p>
+          <ul class="xp-list">
+            <li>Multi-agent pipeline on <b>LangChain</b> with enforced JSON output schemas preventing hallucinations from propagating downstream.</li>
+            <li>Knowledge base of <b>120+ deviation patterns</b> with structured metadata filtering over Snowflake for precise policy retrieval.</li>
+            <li>Ran credit risk and deviation analysis end to end, translating findings into automated risk-flagging logic.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="xp-item reveal">
+        <div class="xp-when">May 2025 — Nov 2025</div>
+        <div>
+          <div class="xp-role">Full Stack Developer</div>
+          <div class="xp-org">Legal AI Startup <span class="loc">Remote &nbsp;· Stealth</span></div>
+          <p class="xp-story">
+            A legal startup building a document drafting agent. I was the person who built it. From the LangGraph pipeline and RAG retrieval over Qdrant, to the FastAPI backend, JWT auth, Nginx proxy, Docker containers, AWS EC2 deploy, and the React frontend the lawyers actually used. Ten legal professionals used it in stealth testing. The product I handed over when I left was a real product, not a prototype.
+          </p>
+          <ul class="xp-list">
+            <li><b>LangGraph with RAG over Qdrant</b>, real-time LLM streaming, full containerised deploy pipeline on AWS.</li>
+            <li>Owned every layer of the stack. Shipped in weeks, not months.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <!-- VISION -->
 <section id="vision">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="sec-num">001</span><span class="sec-title">The Vision</span><span class="sec-line"></span></div>
+    <div class="sec-head reveal"><span class="sec-num">003</span><span class="sec-title">The Vision</span><span class="sec-line"></span></div>
 
     <div class="vision-pull reveal">
       Cameras that <span>see.</span><br>Not record.<br><span>See.</span>
@@ -279,7 +334,7 @@
 <!-- ARGUS -->
 <section id="argus">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="sec-num">002</span><span class="sec-title">Where We Are Starting</span><span class="sec-line"></span></div>
+    <div class="sec-head reveal"><span class="sec-num">004</span><span class="sec-title">Where We Are Starting</span><span class="sec-line"></span></div>
     <div class="building-card reveal">
       <div class="building-badge"><span class="bdot"></span>Building &nbsp;· 2026</div>
       <div class="building-name">Argus</div>
@@ -296,61 +351,6 @@
         <div class="stat"><div class="sv">$13.2B</div><div class="sl">Projected by 2031 at 18% CAGR</div></div>
         <div class="stat"><div class="sv">0</div><div class="sl">Funded companies doing this the way we are</div></div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- STORY -->
-<section id="story">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="sec-num">003</span><span class="sec-title">The Story So Far</span><span class="sec-line"></span></div>
-    <div class="story-body prose reveal">
-      <p>I grew up wanting to build things that actually work. Not demos. Not prototypes that need three more months. Things that run in production on real data and do not break at 2am.</p>
-      <p>At <strong>NITK Surathkal</strong>, I found the intersection I actually cared about: systems that <em>reason</em>, not just compute. A minor in Computer Science alongside a B.Tech in Engineering, time at ISTE and TEDx NITK learning how to run things at scale. I graduated in 2026 knowing exactly what I wanted to do next.</p>
-      <p>My first real job was at a <span class="hl">legal AI startup in stealth</span>. I owned the entire product: the agent, the backend, the frontend, the deploy. I learned what it means to ship something real people depend on, fast, because at a startup there is nobody else to fix what breaks.</p>
-      <p>Then came <span class="hl">Piramal Finance</span>. I built a multi-agent underwriting system from scratch. Three agents in sequence. The system processed <strong>10,000+ cases in its first month at 78% accuracy</strong>. Getting from 40% to 78% was not a model problem. It was a <u>knowledge structure problem</u>. The intelligence was in how I organized the data, not in the model itself. That lesson stayed with me.</p>
-      <p>Across both roles, I kept seeing the same pattern. The problem was visible. The technology existed. The organization could not move fast enough. I decided to stop waiting for organizations and <strong>start building my own.</strong></p>
-    </div>
-  </div>
-</section>
-
-<!-- WORK -->
-<section id="work">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="sec-num">004</span><span class="sec-title">What I Have Shipped</span><span class="sec-line"></span></div>
-    <div class="xp">
-
-      <div class="xp-item reveal">
-        <div class="xp-when">Jan 2026 — Jul 2026</div>
-        <div>
-          <div class="xp-role">LLM and Agentic Systems Engineer</div>
-          <div class="xp-org">Piramal Finance <span class="loc">Mumbai, India</span></div>
-          <p class="xp-story">
-            The underwriting team was reviewing each case manually: 3 to 4 days per case. I built the system that changed that. A Policy Agent, a Fraud Agent, and a Decisioning Agent working in sequence. The system went live on real data and processed <strong>10,000+ cases at 78% accuracy</strong> in the first month. The agents did not replace the underwriters. They gave them a first pass good enough to cut review time from days to hours.
-          </p>
-          <ul class="xp-list">
-            <li>Multi-agent pipeline on <b>LangChain</b> with enforced JSON output schemas preventing hallucinations from propagating downstream.</li>
-            <li>Knowledge base of <b>120+ deviation patterns</b> with structured metadata filtering over Snowflake for precise policy retrieval.</li>
-            <li>Ran credit risk and deviation analysis end to end, translating findings into automated risk-flagging logic.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="xp-item reveal">
-        <div class="xp-when">May 2025 — Nov 2025</div>
-        <div>
-          <div class="xp-role">Full Stack Developer</div>
-          <div class="xp-org">Legal AI Startup <span class="loc">Remote &nbsp;· Stealth</span></div>
-          <p class="xp-story">
-            A legal startup building a document drafting agent. I was the person who built it. From the LangGraph pipeline and RAG retrieval over Qdrant, to the FastAPI backend, JWT auth, Nginx proxy, Docker containers, AWS EC2 deploy, and the React frontend the lawyers actually used. Ten legal professionals used it in stealth testing. The product I handed over when I left was a real product, not a prototype.
-          </p>
-          <ul class="xp-list">
-            <li><b>LangGraph with RAG over Qdrant</b>, real-time LLM streaming, full containerised deploy pipeline on AWS.</li>
-            <li>Owned every layer of the stack. Shipped in weeks, not months.</li>
-          </ul>
-        </div>
-      </div>
-
     </div>
   </div>
 </section>

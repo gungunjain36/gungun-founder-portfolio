@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gungun Jain — Building Argus</title>
+<meta name="description" content="There are a billion surveillance cameras in the world. None of them understand what they see. We are changing that.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --ink:#121212;
+    --ink-soft:#5a5a57;
+    --red:#E22E1F;
+    --line:#1212121a;
+    --line-strong:#12121233;
+    --sans:'Hanken Grotesk', sans-serif;
+    --mono:'Space Mono', monospace;
+    --maxw:1180px;
+    --pad:clamp(20px, 5vw, 64px);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  ::selection{background:var(--red);color:#fff}
+
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+  .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+
+  /* rich text helpers */
+  .prose strong{font-weight:700;color:var(--ink)}
+  .prose em{font-style:italic;color:var(--ink)}
+  .prose u{text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:1px;font-weight:600;color:var(--ink)}
+  .prose a{border-bottom:1px solid var(--line-strong);transition:border-color .2s,color .2s}
+  .prose a:hover{color:var(--red);border-bottom-color:var(--red)}
+  .hl{color:var(--red);font-weight:600}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--paper) 82%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .nav-brand{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:8px}
+  .nav-brand .dot{width:7px;height:7px;background:var(--red);border-radius:50%;display:inline-block;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);position:relative;padding:4px 0;transition:color .25s}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1.5px;background:var(--red);transition:width .28s ease}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a:hover::after{width:100%}
+  @media(max-width:680px){.nav-links{display:none}}
+
+  /* HERO */
+  header{padding-top:clamp(60px,11vw,120px);padding-bottom:clamp(48px,8vw,90px)}
+  .hero-meta{display:flex;align-items:center;gap:12px;color:var(--red);margin-bottom:26px}
+  .hero-meta .bar{width:34px;height:1.5px;background:var(--red)}
+  .hero-name{font-weight:800;font-size:clamp(3.6rem,14vw,10.5rem);line-height:.86;letter-spacing:-.045em;margin-bottom:34px}
+  .hero-name span{display:block}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:end;border-top:1px solid var(--line-strong);padding-top:32px}
+  @media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+  .hero-statement{font-size:clamp(1.25rem,2.4vw,1.7rem);line-height:1.38;font-weight:500;letter-spacing:-.01em;max-width:38ch}
+  .hero-statement em{font-style:italic;color:var(--red)}
+  .hero-side{display:flex;flex-direction:column;gap:18px}
+  .hero-facts{display:flex;flex-direction:column;gap:9px}
+  .hero-facts .row{display:flex;gap:12px;font-size:.92rem;color:var(--ink-soft)}
+  .hero-facts .row b{color:var(--ink);font-weight:600;min-width:0}
+  .hero-facts .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);min-width:74px;padding-top:3px}
+  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .pill{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-strong);border-radius:100px;padding:9px 16px;display:inline-flex;align-items:center;gap:7px;transition:.22s}
+  .pill:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+  .pill .arr{transition:transform .22s}
+  .pill:hover .arr{transform:translate(2px,-2px)}
+
+  /* SECTIONS */
+  section{padding:clamp(56px,9vw,104px) 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:clamp(36px,5vw,58px)}
+  .sec-num{font-family:var(--mono);font-size:.8rem;color:var(--red);font-weight:700}
+  .sec-title{font-family:var(--mono);font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+  .sec-line{flex:1;height:1px;background:var(--line);align-self:center}
+
+  /* VISION */
+  .vision-body{font-size:clamp(1.15rem,2.2vw,1.5rem);line-height:1.62;font-weight:500;letter-spacing:-.012em;max-width:60ch}
+  .vision-body p{margin-bottom:1.15em}
+  .vision-body p:last-child{margin-bottom:0}
+  .vision-pull{
+    font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;
+    max-width:18ch;color:var(--ink);margin-bottom:clamp(36px,5vw,64px);
+  }
+  .vision-pull span{color:var(--red)}
+
+  /* HORIZON GRID */
+  .horizon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(36px,5vw,64px)}
+  @media(max-width:680px){.horizon-grid{grid-template-columns:1fr}}
+  .hz{background:var(--paper);padding:clamp(22px,3vw,36px);transition:background .25s;display:flex;flex-direction:column;gap:12px}
+  .hz:hover{background:#fff}
+  .hz-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .hz-title{font-size:clamp(1.1rem,2vw,1.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .hz-desc{font-size:.92rem;line-height:1.55;color:var(--ink-soft)}
+  .hz-desc strong{color:var(--ink);font-weight:600}
+
+  /* ARGUS CARD */
+  .building-card{border:1px solid var(--line-strong);padding:clamp(28px,5vw,52px);position:relative;overflow:hidden}
+  .building-card::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--red)}
+  .building-badge{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;background:var(--red);color:#fff;padding:4px 10px;border-radius:3px;display:inline-flex;align-items:center;gap:6px;margin-bottom:20px}
+  .building-badge .bdot{width:5px;height:5px;background:#fff;border-radius:50%;animation:pulse 1.8s ease-in-out infinite}
+  .building-name{font-size:clamp(2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:20px}
+  .building-story{font-size:clamp(1rem,1.8vw,1.18rem);line-height:1.68;color:#2a2a28;max-width:66ch;margin-bottom:28px}
+  .building-story p{margin-bottom:1em}
+  .building-story p:last-child{margin-bottom:0}
+  .building-stats{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,48px);padding-top:28px;border-top:1px solid var(--line)}
+  .stat .sv{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:-.04em;color:var(--red);line-height:1}
+  .stat .sl{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:6px}
+
+  /* STORY */
+  .story-body{font-size:clamp(1.1rem,2.2vw,1.38rem);line-height:1.62;font-weight:500;letter-spacing:-.012em;max-width:58ch}
+  .story-body p{margin-bottom:1.1em}
+  .story-body p:last-child{margin-bottom:0}
+
+  /* EXPERIENCE */
+  .xp{display:flex;flex-direction:column}
+  .xp-item{display:grid;grid-template-columns:200px 1fr;gap:clamp(16px,4vw,48px);padding:40px 0;border-top:1px solid var(--line)}
+  .xp-item:first-child{border-top:none}
+  @media(max-width:680px){.xp-item{grid-template-columns:1fr;gap:14px}}
+  .xp-when{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--ink-soft);padding-top:6px}
+  .xp-role{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .xp-org{display:flex;align-items:center;gap:10px;margin:5px 0 16px;color:var(--red);font-weight:600;font-size:1rem}
+  .xp-org .loc{color:var(--ink-soft);font-weight:400;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+  .xp-story{font-size:1rem;line-height:1.65;color:#2a2a28;max-width:64ch;margin-bottom:18px}
+  .xp-list{list-style:none;display:flex;flex-direction:column;gap:9px;max-width:64ch}
+  .xp-list li{position:relative;padding-left:22px;color:var(--ink-soft);font-size:.94rem;line-height:1.5}
+  .xp-list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1.5px;background:var(--red)}
+  .xp-list li b{font-weight:700;color:var(--ink)}
+
+  /* PROJECTS */
+  .proj{display:flex;flex-direction:column}
+  .proj-row{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start;padding:30px 0;border-top:1px solid var(--line);cursor:default;transition:.3s;position:relative}
+  .proj-row::before{content:"";position:absolute;left:-24px;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transform-origin:top;transition:transform .3s}
+  .proj-row:hover::before{transform:scaleY(1)}
+  .proj-row:hover{padding-left:24px}
+  .proj-main{max-width:70ch}
+  .proj-name{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;letter-spacing:-.025em;line-height:1.05;transition:color .25s;display:inline-flex;align-items:center;gap:12px}
+  .proj-row:hover .proj-name{color:var(--red)}
+  .proj-name .live{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:3px 7px;text-transform:uppercase;font-weight:700}
+  .proj-desc{margin:12px 0 16px;color:#2a2a28;font-size:1rem;line-height:1.58}
+  .proj-tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{font-family:var(--mono);font-size:.62rem;letter-spacing:.04em;color:var(--ink-soft);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+  .proj-year{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft);font-weight:700;padding-top:8px;white-space:nowrap}
+  @media(max-width:560px){.proj-row{grid-template-columns:1fr}.proj-year{padding-top:0;order:-1}}
+
+  .sub-head{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:46px 0 20px}
+  .sub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  @media(max-width:760px){.sub-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.sub-grid{grid-template-columns:1fr}}
+  .card{background:var(--paper);padding:24px 22px;transition:background .25s;min-height:140px;display:flex;flex-direction:column}
+  .card:hover{background:#fff}
+  .card .cname{font-size:1.15rem;font-weight:700;letter-spacing:-.01em;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+  .card .cwin{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;background:var(--red);color:#fff;padding:2px 6px;border-radius:3px;text-transform:uppercase;font-weight:700}
+  .card .cdesc{font-size:.86rem;color:var(--ink-soft);line-height:1.45}
+
+  /* SKILLS */
+  .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:38px 56px}
+  @media(max-width:680px){.skills{grid-template-columns:1fr;gap:30px}}
+  .skill-group .sg-label{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .skill-group .sg-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .skill-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .skill-tags span{font-size:.9rem;color:#2a2a28;border-bottom:1px solid transparent;transition:.2s;cursor:default}
+  .skill-tags span:hover{color:var(--red);border-bottom-color:var(--red)}
+
+  /* CONTACT */
+  .contact{padding:clamp(70px,11vw,140px) 0 clamp(48px,7vw,80px);border-top:1px solid var(--line-strong)}
+  .contact-big{font-size:clamp(2.6rem,9vw,7rem);font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:24px}
+  .contact-big a{transition:color .25s}
+  .contact-big a:hover{color:var(--red)}
+  .contact-sub{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.6;color:var(--ink-soft);max-width:54ch;margin-bottom:40px}
+  .contact-sub strong{color:var(--ink);font-weight:600}
+  .contact-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:28px;border-top:1px solid var(--line);padding-top:30px}
+  .c-links{display:flex;flex-wrap:wrap;gap:24px}
+  .c-links a{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);transition:color .2s;display:inline-flex;align-items:center;gap:6px}
+  .c-links a:hover{color:var(--red)}
+  .c-note{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* ANIMS */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  .ld{opacity:0;transform:translateY(20px);animation:rise .85s cubic-bezier(.16,1,.3,1) forwards}
+  .ld.d1{animation-delay:.05s}.ld.d2{animation-delay:.18s}.ld.d3{animation-delay:.32s}
+  @keyframes rise{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a href="#top" class="nav-brand"><span class="dot"></span>Gungun Jain</a>
+    <div class="nav-links">
+      <a href="#vision">Vision</a>
+      <a href="#argus">Argus</a>
+      <a href="#story">Story</a>
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap">
+    <div class="hero-meta ld d1">
+      <span class="bar"></span>
+      <span class="mono">NITK Surathkal &nbsp;·&nbsp; Piramal Finance &nbsp;·&nbsp; Now: Argus</span>
+    </div>
+    <h1 class="hero-name ld d2"><span>Gungun</span><span>Jain.</span></h1>
+    <div class="hero-grid ld d3">
+      <p class="hero-statement">
+        There are <em>a billion surveillance cameras</em> in the world. None of them understand what they see. I am building the brain that changes that.
+      </p>
+      <div class="hero-side">
+        <div class="hero-facts">
+          <div class="row"><span class="k">Building</span><b>Argus</b> &nbsp;— AI intelligence for the world's cameras</div>
+          <div class="row"><span class="k">Before</span><b>Piramal Finance</b> &nbsp;— agentic AI, 10,000+ cases in production</div>
+          <div class="row"><span class="k">Before that</span><b>Legal AI startup</b> &nbsp;(stealth) — zero to shipped</div>
+        </div>
+        <div class="hero-links">
+          <a class="pill" href="mailto:gungunjainxia@gmail.com">Write to me <span class="arr">↗</span></a>
+          <a class="pill" href="https://github.com/gungunjain36" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+          <a class="pill" href="https://www.linkedin.com/in/gungunjain36" target="_blank" rel="noopener">LinkedIn <span class="arr">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- VISION -->
+<section id="vision">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">001</span><span class="sec-title">The Vision</span><span class="sec-line"></span></div>
+
+    <div class="vision-pull reveal">
+      Cameras that <span>see.</span><br>Not record.<br><span>See.</span>
+    </div>
+
+    <div class="vision-body prose reveal">
+      <p>There are roughly <strong>one billion surveillance cameras</strong> deployed across the world today. In government buildings, border crossings, hospitals, courts, banks, streets, shops, and homes. They record everything. They understand <u>nothing</u>.</p>
+      <p>Every day, a crime happens that a camera witnessed and did nothing about. An investigator spends <em>fourteen hours</em> scrubbing through footage to find a single face. A threat materializes at a border crossing that a trained analyst would have flagged, but there are not enough trained analysts. A patient falls in a hospital ward and nobody knows until a nurse walks by. A protest turns violent and law enforcement has no situational picture until it is already too late.</p>
+      <p>The cameras saw all of it. They recorded all of it. <strong>They understood none of it.</strong></p>
+      <p>We are at an inflection point. <a href="https://arxiv.org/abs/2606.13141" target="_blank" rel="noopener">Recent research in video retrieval</a> and the rapid maturation of <em>Vision Language Models</em> have crossed a threshold: it is now economically viable to watch a camera feed in real time, reason about what is happening in full context, retrieve the right moment from hours of footage in plain language, and act. Not detect objects. Not flag motion. <u>Understand situations.</u></p>
+      <p>This changes what surveillance can be. Not just for shops. For governments, law enforcement, public health, infrastructure protection, emergency response, and border security. The question is no longer whether AI can do this. The question is <strong>who builds the layer that makes every camera in the world intelligent.</strong></p>
+    </div>
+
+    <div class="horizon-grid reveal">
+      <div class="hz">
+        <div class="hz-label">Law Enforcement</div>
+        <div class="hz-title">Investigations that take weeks, done in minutes</div>
+        <div class="hz-desc">An investigator types <strong>"show me every time this vehicle appeared near these three locations in the last 30 days."</strong> The system searches thousands of hours of footage across dozens of cameras and returns the answer in seconds. No more manual scrubbing. No more missed evidence.</div>
+      </div>
+      <div class="hz">
+        <div class="hz-label">Public Safety</div>
+        <div class="hz-title">A city that understands what it sees</div>
+        <div class="hz-desc">A government control room where the operator asks <strong>"where are the unusual crowd formations right now"</strong> and gets a map. Not an alert list. A live, contextualized understanding of what is happening across every public camera in the city.</div>
+      </div>
+      <div class="hz">
+        <div class="hz-label">Border and Infrastructure</div>
+        <div class="hz-title">Pattern recognition before the incident</div>
+        <div class="hz-desc">Systems that <strong>understand behavioral patterns</strong> across time, not just single frames. A border crossing that flags unusual movement sequences before they become incidents. Infrastructure monitoring that detects anomalies in context, not just in isolation.</div>
+      </div>
+      <div class="hz">
+        <div class="hz-label">Healthcare</div>
+        <div class="hz-title">Clinical observation at scale</div>
+        <div class="hz-desc">A hospital that knows a patient is in distress before anyone presses a button. ICU monitoring that <strong>understands what it is watching</strong>: posture, movement, context, and deviation from baseline, not just motion detection with false alarms every hour.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARGUS -->
+<section id="argus">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">002</span><span class="sec-title">Where We Are Starting</span><span class="sec-line"></span></div>
+    <div class="building-card reveal">
+      <div class="building-badge"><span class="bdot"></span>Building &nbsp;· 2026</div>
+      <div class="building-name">Argus</div>
+      <div class="building-story prose">
+        <p>In Greek mythology, <em>Argus Panoptes</em> was the <strong>hundred-eyed giant who never slept</strong>. He watched everything. He was the original guardian. In Homer's Odyssey, Argus was also Odysseus's loyal dog, the only one who recognized him after twenty years away. Faithful. Always watching. Never forgetting.</p>
+        <p>We are building Argus as an <u>AI intelligence layer</u> that sits behind any existing camera and gives it the ability to understand, not just record. It reasons about what it sees in the context of the environment it is protecting. It acts when something is wrong. It remembers everything and lets you search it in plain language, the way you would ask a person: <em>"Show me what happened at the entrance between 10 and 11 last night."</em></p>
+        <p>We are starting with the problem that is most visceral, most immediate, and most underserved: <strong>the millions of businesses and institutions that have cameras everywhere and intelligence nowhere.</strong> A jewelry store in Jaipur. A pharmacy in Bengaluru. A housing society in Delhi. A government building that records 24 hours a day and reviews the footage only after something goes wrong.</p>
+        <p>But this is the starting point, not the horizon. The architecture we are building, multimodal retrieval across visual and textual representations at multiple temporal granularities, is the same architecture that scales to government intelligence operations, law enforcement forensics, public safety infrastructure, and clinical monitoring. <u>We are building the foundation of a platform, not a product for a single use case.</u></p>
+        <p>We are still figuring out exactly where the pull is strongest. That is intentional. We are moving fast, talking to the people who need this most, and letting the conversations tell us where to go next.</p>
+      </div>
+      <div class="building-stats">
+        <div class="stat"><div class="sv">1B+</div><div class="sl">Cameras worldwide with no AI intelligence layer</div></div>
+        <div class="stat"><div class="sv">$6.8B</div><div class="sl">Global AI surveillance market, 2026</div></div>
+        <div class="stat"><div class="sv">$13.2B</div><div class="sl">Projected by 2031 at 18% CAGR</div></div>
+        <div class="stat"><div class="sv">0</div><div class="sl">Funded companies doing this the way we are</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">003</span><span class="sec-title">The Story So Far</span><span class="sec-line"></span></div>
+    <div class="story-body prose reveal">
+      <p>I grew up wanting to build things that actually work. Not demos. Not prototypes that need three more months. Things that run in production on real data and do not break at 2am.</p>
+      <p>At <strong>NITK Surathkal</strong>, I found the intersection I actually cared about: systems that <em>reason</em>, not just compute. A minor in Computer Science alongside a B.Tech in Engineering, time at ISTE and TEDx NITK learning how to run things at scale. I graduated in 2026 knowing exactly what I wanted to do next.</p>
+      <p>My first real job was at a <span class="hl">legal AI startup in stealth</span>. I owned the entire product: the agent, the backend, the frontend, the deploy. I learned what it means to ship something real people depend on, fast, because at a startup there is nobody else to fix what breaks.</p>
+      <p>Then came <span class="hl">Piramal Finance</span>. I built a multi-agent underwriting system from scratch. Three agents in sequence. The system processed <strong>10,000+ cases in its first month at 78% accuracy</strong>. Getting from 40% to 78% was not a model problem. It was a <u>knowledge structure problem</u>. The intelligence was in how I organized the data, not in the model itself. That lesson stayed with me.</p>
+      <p>Across both roles, I kept seeing the same pattern. The problem was visible. The technology existed. The organization could not move fast enough. I decided to stop waiting for organizations and <strong>start building my own.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">004</span><span class="sec-title">What I Have Shipped</span><span class="sec-line"></span></div>
+    <div class="xp">
+
+      <div class="xp-item reveal">
+        <div class="xp-when">Jan 2026 — Jul 2026</div>
+        <div>
+          <div class="xp-role">LLM and Agentic Systems Engineer</div>
+          <div class="xp-org">Piramal Finance <span class="loc">Mumbai, India</span></div>
+          <p class="xp-story">
+            The underwriting team was reviewing each case manually: 3 to 4 days per case. I built the system that changed that. A Policy Agent, a Fraud Agent, and a Decisioning Agent working in sequence. The system went live on real data and processed <strong>10,000+ cases at 78% accuracy</strong> in the first month. The agents did not replace the underwriters. They gave them a first pass good enough to cut review time from days to hours.
+          </p>
+          <ul class="xp-list">
+            <li>Multi-agent pipeline on <b>LangChain</b> with enforced JSON output schemas preventing hallucinations from propagating downstream.</li>
+            <li>Knowledge base of <b>120+ deviation patterns</b> with structured metadata filtering over Snowflake for precise policy retrieval.</li>
+            <li>Ran credit risk and deviation analysis end to end, translating findings into automated risk-flagging logic.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="xp-item reveal">
+        <div class="xp-when">May 2025 — Nov 2025</div>
+        <div>
+          <div class="xp-role">Full Stack Developer</div>
+          <div class="xp-org">Legal AI Startup <span class="loc">Remote &nbsp;· Stealth</span></div>
+          <p class="xp-story">
+            A legal startup building a document drafting agent. I was the person who built it. From the LangGraph pipeline and RAG retrieval over Qdrant, to the FastAPI backend, JWT auth, Nginx proxy, Docker containers, AWS EC2 deploy, and the React frontend the lawyers actually used. Ten legal professionals used it in stealth testing. The product I handed over when I left was a real product, not a prototype.
+          </p>
+          <ul class="xp-list">
+            <li><b>LangGraph with RAG over Qdrant</b>, real-time LLM streaming, full containerised deploy pipeline on AWS.</li>
+            <li>Owned every layer of the stack. Shipped in weeks, not months.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">005</span><span class="sec-title">Things I Built For Myself</span><span class="sec-line"></span></div>
+    <div class="proj">
+
+      <div class="proj-row reveal">
+        <div class="proj-main">
+          <div class="proj-name">Crystal</div>
+          <p class="proj-desc">I wanted to know if an AI could detect zero-day vulnerabilities in a production codebase it had never seen. Crystal is my answer. An AST-based code parser feeds structured context into a Claude review agent with enforced JSON tool-calling output. Polyglot microservices: a Python FastAPI AI engine alongside three Spring Boot services over Apache Kafka for async scans. Sub-second HTTP responses. Fully CI/CD'd on AWS with JUnit 5 and EmbeddedKafka on every pull request.</p>
+          <div class="proj-tags">
+            <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">FastAPI</span><span class="tag">Apache Kafka</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span><span class="tag">AWS</span><span class="tag">Claude API</span>
+          </div>
+        </div>
+        <div class="proj-year">2026</div>
+      </div>
+
+      <div class="proj-row reveal">
+        <div class="proj-main">
+          <div class="proj-name">LegalBench Agent</div>
+          <p class="proj-desc">I fine-tuned my own LLM. Qwen2.5-7B trained on Stanford's LegalBench using LoRA at rank 16 and DPO via TRL, for contract clause classification, statutory reasoning, and legal QA. Then I built an evaluation pipeline and benchmarked it head-to-head against GPT-4o mini and Claude Haiku on accuracy, cost, and latency. Trained on 2x T4 GPUs with 4-bit quantization. The model is not as good as GPT-4o. The cost per inference is a fraction.</p>
+          <div class="proj-tags">
+            <span class="tag">PyTorch</span><span class="tag">LoRA</span><span class="tag">DPO</span><span class="tag">Qwen2.5-7B</span><span class="tag">TRL</span><span class="tag">bitsandbytes</span><span class="tag">FastAPI</span><span class="tag">AWS</span>
+          </div>
+        </div>
+        <div class="proj-year">2026</div>
+      </div>
+
+      <div class="proj-row reveal">
+        <div class="proj-main">
+          <div class="proj-name">
+            <a href="https://m2m-ai.vercel.app" target="_blank" rel="noopener">m2m</a>
+            <span class="live">Live ↗</span>
+          </div>
+          <p class="proj-desc">An agentic marketing workspace built at a hackathon. Multi-step AI agents handle campaign planning, content generation, and social scheduling end-to-end, with human-in-the-loop approval flows before anything goes out. We won the BoomiAI Hackathon with it. The brief was 48 hours. We shipped something that still runs.</p>
+          <div class="proj-tags">
+            <span class="tag">Next.js</span><span class="tag">Vercel AI SDK</span><span class="tag">Gemini 2.5</span><span class="tag">Postgres</span><span class="tag">Redis</span><span class="tag">Composio</span>
+          </div>
+        </div>
+        <div class="proj-year">2025</div>
+      </div>
+
+    </div>
+
+    <div class="sub-head reveal">Under-48-hour builds</div>
+    <div class="sub-grid reveal">
+      <div class="card">
+        <div class="cname">Artifact.fun <span class="cwin">Winner</span></div>
+        <div class="cdesc">Autonomous AI agents for on-chain content creation and IP registration via Story Protocol. Won VeniceAI and Story Protocol tracks at Safe Agentathon 2025.</div>
+      </div>
+      <div class="card">
+        <div class="cname">Artix.fun</div>
+        <div class="cdesc">AI meme trend-detection dApp on Base and Ethereum. Detects what is moving before it moves. Built at ETHGlobal Agentic Ethereum.</div>
+      </div>
+      <div class="card">
+        <div class="cname">KisanGo</div>
+        <div class="cdesc">WhatsApp-based AI for farmers: agricultural queries, mandi prices, transport booking. No app to install. Built at the Capital One Hackathon.</div>
+      </div>
+      <div class="card">
+        <div class="cname">Anything</div>
+        <div class="cdesc">An MCP server connecting WhatsApp to the full Google Suite. Natural language. No app switching. Schedule, create, send.</div>
+      </div>
+      <div class="card">
+        <div class="cname">m2m <span class="cwin">Winner</span></div>
+        <div class="cdesc">Agentic marketing workspace. Won the BoomiAI Hackathon. The judges said it was the most complete thing they saw that weekend.</div>
+      </div>
+      <div class="card" style="display:flex;align-items:center;justify-content:center;">
+        <a href="https://github.com/gungunjain36" target="_blank" rel="noopener" class="mono" style="color:var(--red)">All builds on GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">006</span><span class="sec-title">Toolkit</span><span class="sec-line"></span></div>
+    <div class="skills">
+      <div class="skill-group reveal">
+        <div class="sg-label">AI and Agents</div>
+        <div class="skill-tags">
+          <span>LangChain</span><span>LangGraph</span><span>ReAct Agents</span><span>RAG</span><span>LLM Orchestration</span><span>Prompt Engineering</span><span>MCP</span><span>VideoRAG</span><span>Vision Language Models</span><span>LoRA / DPO</span><span>PyTorch</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-label">Languages</div>
+        <div class="skill-tags">
+          <span>Python</span><span>Java</span><span>TypeScript</span><span>JavaScript</span><span>SQL</span><span>Solidity</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-label">Systems and Cloud</div>
+        <div class="skill-tags">
+          <span>FastAPI</span><span>Spring Boot</span><span>Apache Kafka</span><span>Microservices</span><span>AWS EC2 / ECS / RDS</span><span>Nginx</span><span>OpenCV</span><span>Docker</span><span>GitHub Actions</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-label">Data and Storage</div>
+        <div class="skill-tags">
+          <span>PostgreSQL</span><span>Qdrant</span><span>Snowflake</span><span>Redis</span><span>MongoDB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">007</span><span class="sec-title">Let's Talk</span><span class="sec-line"></span></div>
+    <div class="contact-big reveal">
+      The cameras<br>are already there.<a href="mailto:gungunjainxia@gmail.com">&nbsp;↗</a>
+    </div>
+    <div class="contact-sub reveal">
+      I am looking for people who see what I see. A <strong>cofounder</strong> who wants to build at the intersection of AI and physical security, someone who brings domain depth in government, law enforcement, or enterprise sales. And <strong>investors and advisors</strong> who understand that the intelligence layer for the world's billion cameras has not been built yet, and that now is exactly when to build it. Write to me. I respond to everything.
+    </div>
+    <div class="contact-grid reveal">
+      <div class="c-links">
+        <a href="mailto:gungunjainxia@gmail.com">Email</a>
+        <a href="https://github.com/gungunjain36" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/gungunjain36" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="c-note">Bangalore, India · 2026</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
